@@ -11,8 +11,6 @@ env/
 Thumbs.db
 *.log
 .pytest_cache/
-allure-results/
-allure-report/
 .coverage
 htmlcov/
 .env

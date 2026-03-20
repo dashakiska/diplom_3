@@ -40,17 +40,12 @@ class MainPage(BasePage):
     def popup_closed(self):
        return self.wait_until_invisible(MainPageLocators.DETAILS_INGREDIENT_POPUP)
 
-    #@allure.step("перетащить ингредиент в корзину")
-    #def ingr_to_basket(self):
-       # source = self.find_element(MainPageLocators.BUN_INGREDIENT)
-        #target = self.find_element(MainPageLocators.BASKET)
-        #ActionChains(self.driver).click_and_hold(source).move_to_element(target).pause(1).release().perform() 
-
+    
     @allure.step("перетащить ингредиент в корзину")
     def ingr_to_basket(self):
         source = self.find_element(MainPageLocators.BUN_INGREDIENT)
         target = self.find_element(MainPageLocators.BASKET)
-        self.driver.execute_script("""
+        self.execute_script("""
             var src = arguments[0];
             var dst = arguments[1];
             var dt = {
@@ -59,7 +54,7 @@ class MainPage(BasePage):
                 getData: function(k){ return this.data[k]; }
             };
             ['dragstart','dragenter','dragover','drop','dragend'].forEach(function(type){
-                var e = new MouseEvent(type, {bubbles:true, cancelable:true});
+                var e = new DragEvent(type, {bubbles:true, cancelable:true});
                 Object.defineProperty(e, 'dataTransfer', {value: dt});
                 (type==='dragstart'||type==='dragend' ? src : dst).dispatchEvent(e);
             });
@@ -73,13 +68,13 @@ class MainPage(BasePage):
     @allure.step("клик Оформить заказ")
     def click_create_order_button(self):
         button = self.find_element(MainPageLocators.CREATE_ORDER_BUTTON)
-        self.driver.execute_script("arguments[0].click();", button)
+        self.execute_script("arguments[0].click();", button)
 
     @allure.step("получение номера заказа из модального окна")
     def get_order_number(self):  
-        while self.get_text(MainPageLocators.ORDER_NUMBER_IN_MODAL) == '9999':
-            time.sleep(1)
-        return self.get_text(MainPageLocators.ORDER_NUMBER_IN_MODAL)    
+        self.wait_until(lambda d: self.find_element(MainPageLocators.ORDER_NUMBER_IN_MODAL).text.strip().isdigit()
+            and self.find_element(MainPageLocators.ORDER_NUMBER_IN_MODAL).text.strip() != "9999",timeout=30)
+        return self.get_text(MainPageLocators.ORDER_NUMBER_IN_MODAL)   
 
     @allure.step("закрытие модального окна с номером заказа")
     def close_order_popup(self):

@@ -8,6 +8,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from data import main_site, Endpoints, Credentials
 from locators.main_page_loc import MainPageLocators
 from locators.login_page_loc import LoginPageLocators
+from pages.login_page import LoginPage
 
 @pytest.fixture(params=["chrome", "firefox"])
 def driver(request):
@@ -30,13 +31,10 @@ def driver(request):
 
 @pytest.fixture()
 def login(driver):
-    driver.get(Endpoints.LOGIN)
-    WebDriverWait(driver, 10).until(EC.invisibility_of_element_located(MainPageLocators.MODAL_OVERLAY))
-    WebDriverWait(driver, 10).until(EC.visibility_of_element_located(LoginPageLocators.EMAIL)).send_keys(Credentials.email)
-    driver.find_element(*LoginPageLocators.PASSWORD).send_keys(Credentials.password)
-    button = WebDriverWait(driver,10).until(EC.presence_of_element_located(LoginPageLocators.ENTER_BUTTON))
-    driver.execute_script("arguments[0].click();", button)
-    WebDriverWait(driver, 10).until(EC.url_to_be(main_site))
+    login_page = LoginPage(driver)
+    login_page.go_to(Endpoints.LOGIN)
+    login_page.wait_until(EC.invisibility_of_element_located(MainPageLocators.MODAL_OVERLAY))
+    login_page.login(Credentials.email, Credentials.password)
     return driver
 
 @pytest.fixture()

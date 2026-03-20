@@ -29,5 +29,26 @@ class BasePage:
     @allure.step("ожидание исчезновения оверлея")
     def wait_overlay(self, timeout=10):
         WebDriverWait(self.driver, timeout).until(EC.invisibility_of_element_located(MainPageLocators.MODAL_OVERLAY))
+
+    @allure.step("ожидать пока")
+    def wait_until(self, condition, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(condition)
+    
+    @allure.step("ввести текст")
+    def send_keys(self, locator, text):
+        self.find_element(locator).clear()
+        self.find_element(locator).send_keys(text)
+
+    @allure.step("для js")
+    def execute_script(self, script, *args):
+        return self.driver.execute_script(script, *args)
+
+    @allure.step("найти все элементы")
+    def find_elements(self, locator):
+        return self.driver.find_elements(*locator)
+
+    @allure.step("перейти на страницу")
+    def go_to(self, url):
+        self.driver.get(url)   
               
         

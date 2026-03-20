@@ -6,6 +6,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 from locators.feed_page_loc import FeedPageLocators
 from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import StaleElementReferenceException
 
 class FeedPage(BasePage):
 
@@ -19,16 +20,18 @@ class FeedPage(BasePage):
     
     @allure.step("получить номер заказа в работе")
     def get_order_in_progress(self):
-        return self.get_text(FeedPageLocators.ORDER_IN_WORK)
+        try:
+            elements = self.find_elements(FeedPageLocators.ORDER_IN_WORK)
+            return [el.text.strip() for el in elements if el.text.strip()]
+        except StaleElementReferenceException:
+            return []
 
     @allure.step("ожидание появления заказа в работе")
     def wait_order_in_work(self, order_number):
-        timeout = 15
-        start = time.time()
-        while time.time() - start < timeout:
-            if order_number in self.get_order_in_progress():
-                return True
-            time.sleep(1)
-        return False
-    
+        from selenium.common.exceptions import TimeoutException
+        try:
+            self.wait_until(lambda d: order_number in self.get_order_in_progress())
+            return order_number in self.get_order_in_progress()
+        except TimeoutException:
+            return False
 

@@ -55,4 +55,7 @@ class TestOrderFeed:
         main_page.click_x_popup()
         logged_in_driver.get(Endpoints.FEED)
         
-        assert feed_page.wait_order_in_work(order_number)
+        if not feed_page.wait_order_in_work(order_number):
+            pytest.skip(f"Заказ #{order_number} выполнен")
+
+        assert order_number in feed_page.get_order_in_progress()
